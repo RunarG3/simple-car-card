@@ -5,7 +5,7 @@
  *
  * Icons adapted from Lucide (ISC). Steering-wheel icon is original.
  */
-const SIMPLE_CAR_CARD_VERSION = "1.0.1";
+const SIMPLE_CAR_CARD_VERSION = "1.0.2";
 
 const FIELDS = [
   { name: "name", label: "Name", selector: { text: {} } },
@@ -422,18 +422,18 @@ const CARD_STYLE = `
   .icon-btn {
     width: 36px;
     height: 36px;
-    color: rgba(214, 214, 210, 0.72);
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.14);
+    color: #c5c8cc;
+    background: rgba(16, 16, 18, 0.78);
+    border: 1px solid rgba(255,255,255,0.16);
   }
   .icon-btn.on {
     color: #f0c48a;
-    background: rgba(224,161,90,0.22);
-    border-color: rgba(224,161,90,0.8);
+    background: rgba(72, 42, 10, 0.9);
+    border-color: rgba(224,161,90,0.9);
   }
   .icon-btn.idle {
-    color: rgba(214, 214, 210, 0.35);
-    background: transparent;
+    color: #7d8288;
+    background: rgba(16, 16, 18, 0.62);
     border-color: rgba(255,255,255,0.08);
   }
   .icon-btn.honk {
