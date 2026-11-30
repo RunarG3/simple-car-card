@@ -5,7 +5,7 @@
  *
  * Icons adapted from Lucide (ISC). Steering-wheel icon is original.
  */
-const SIMPLE_CAR_CARD_VERSION = "1.0.0";
+const SIMPLE_CAR_CARD_VERSION = "1.0.1";
 
 const FIELDS = [
   { name: "name", label: "Name", selector: { text: {} } },
@@ -168,9 +168,18 @@ function chargingLabel(hass, stateObj) {
   return stateText(hass, stateObj, "Not charging");
 }
 
+function entityState(stateObj) {
+  return String(stateObj?.state || "").trim().toLowerCase();
+}
+
 function isOn(stateObj) {
-  const state = String(stateObj?.state || "").toLowerCase();
-  return state === "on" || state === "true";
+  const state = entityState(stateObj);
+  return state === "on" || state === "true" || state === "heat" || state === "heating";
+}
+
+function isOffline(stateObj) {
+  if (!stateObj) return true;
+  return ["", "unavailable", "unknown", "offline", "none", "disconnected"].includes(entityState(stateObj));
 }
 
 function locationLabel(stateObj) {
@@ -413,13 +422,19 @@ const CARD_STYLE = `
   .icon-btn {
     width: 36px;
     height: 36px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(214, 214, 210, 0.72);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.14);
   }
   .icon-btn.on {
     color: #f0c48a;
-    background: rgba(224,161,90,0.2);
-    border-color: rgba(224,161,90,0.75);
+    background: rgba(224,161,90,0.22);
+    border-color: rgba(224,161,90,0.8);
+  }
+  .icon-btn.idle {
+    color: rgba(214, 214, 210, 0.35);
+    background: transparent;
+    border-color: rgba(255,255,255,0.08);
   }
   .icon-btn.honk {
     background: rgba(255,255,255,0.22);
@@ -674,10 +689,10 @@ class SimpleCarCard extends HTMLElement {
       }
       if (config.steering_wheel_heater) {
         const heater = stateOf(hass, config.steering_wheel_heater);
-        const on = isOn(heater);
-        const missing = !heater || heater.state === "unavailable";
+        const offline = isOffline(heater);
+        const on = !offline && isOn(heater);
         parts.push(
-          `<button class="icon-btn${on ? " on" : ""}" type="button" data-action="heater" aria-pressed="${on ? "true" : "false"}" aria-label="Steering wheel warmer" ${missing ? "disabled" : ""}>${icon("wheel")}</button>`,
+          `<button class="icon-btn${on ? " on" : ""}${offline ? " idle" : ""}" type="button" data-action="heater" aria-pressed="${on ? "true" : "false"}" aria-label="Steering wheel warmer" title="${offline ? "Offline" : on ? "On" : "Off"}" ${offline ? "disabled" : ""}>${icon("wheel")}</button>`,
         );
       }
       if (config.honk) {
